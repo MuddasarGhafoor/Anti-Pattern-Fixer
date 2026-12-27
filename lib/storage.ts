@@ -3,8 +3,6 @@ export const storageKeys = {
   /** The code in the fixer and its file name. */
   code: "apf-code",
   settings: "apf-settings",
-  /** The history of the code, for the report page. */
-  session: "apf-session",
 } as const;
 
 /** Small JSON helpers for localStorage that never throw (private mode, full storage, bad data). */

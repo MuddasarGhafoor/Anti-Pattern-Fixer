@@ -26,11 +26,11 @@ Paste code or upload a file, and every use of 20 anti-patterns from research pap
   <img src="docs/screenshots/fixer.png" alt="The fixer: code with underlined findings on the left, and the findings grouped by member on the right, with Fix all" width="100%" />
 </p>
 
-| Compare after Fix all | Quality report |
+| Compare after Fix all | Guide |
 | :---: | :---: |
-| ![The original and the fixed code side by side](docs/screenshots/compare.png) | ![The quality report with score, findings by severity and findings over time](docs/screenshots/report.png) |
-| **Catalog** | **An anti-pattern page (dark mode)** |
-| ![The 20 anti-patterns grouped by member](docs/screenshots/catalog.png) | ![The Loop Over Array With Await page with the finding marked in the example](docs/screenshots/pattern-dark.png) |
+| ![The original and the fixed code side by side](docs/screenshots/compare.png) | ![The guide: the members, each with their five anti-patterns](docs/screenshots/guide.png) |
+| **An anti-pattern in the guide (dark mode)** | **Research papers** |
+| ![Use of Weak Cryptography opened in the guide, with the findings marked in the example](docs/screenshots/pattern-dark.png) | ![The three research papers with the anti-patterns from each](docs/screenshots/papers.png) |
 
 ## Table of contents
 
@@ -77,7 +77,7 @@ Each paper describes the anti-patterns and how to solve them.
 
 ## The 20 anti-patterns
 
-The names link to the detection rules. Every anti-pattern also has its own page on the site, with an example, why it's a problem, how it's found and how it's solved.
+The names link to the detection rules. The [guide](https://anti-pattern-fixer.vercel.app/guide) on the site explains each one, with an example, why it's a problem, how it's found and how it's solved.
 
 | # | Anti-pattern | Member | Severity | Paper | Automatic fix |
 | ---: | --- | --- | --- | :---: | --- |
@@ -109,9 +109,9 @@ Severity: high is for security holes and slow loops, medium for wasted work and 
 ### Findings
 
 - Paste code, upload a file or drop one on the editor (`.js`, `.jsx`, `.ts`, `.tsx`, `.mjs`, `.cjs`, up to 512 KB).
-- Findings are underlined in the editor with a message on hover, and listed in a panel grouped by member and anti-pattern, with their severity and a link to the anti-pattern's page.
-- Filter the list by member, turn single anti-patterns off, and copy a Markdown report of all findings.
-- Ready-made examples: a file with something from every member, one file per member with all five of their anti-patterns, a clean file, and the 20 catalog examples.
+- Findings are underlined in the editor with a message on hover, and listed in a panel grouped by member and anti-pattern, with their severity and a link to its explanation in the guide.
+- Filter the list by member, turn single anti-patterns off, and copy all findings as Markdown.
+- Ready-made examples: a file with something from every member, one file per member with all five of their anti-patterns, a clean file, and one example for each of the 20 anti-patterns.
 
 ### Fixes
 
@@ -120,9 +120,16 @@ Severity: high is for security holes and slow loops, medium for wasted work and 
 - **Compare** shows the original and the fixed code side by side or in one column. Every fix can be undone.
 - When a fix has a consequence (a new environment variable, a package to install, old hashes that no longer match), the finding says so.
 
-### Quality report
+### Guide
 
-The Report page shows a score out of 100 with a grade, the findings by severity, member and anti-pattern, a chart over time and the history of changes. Every chart has a table view. The report can be downloaded as Markdown or printed.
+The [guide](https://anti-pattern-fixer.vercel.app/guide) has everything about the project on one page:
+
+- the four members, with their profiles and their five anti-patterns
+- each anti-pattern with an example checked by the real rule, the code after the fix, why it's a problem, how it's found, the solution in the paper and what the fix does
+- the three research papers, with links and the anti-patterns that come from each
+- both assignments
+
+The button in the header opens the detector in a new tab.
 
 ## Getting started
 
@@ -147,7 +154,7 @@ Open [http://localhost:3000](http://localhost:3000). No environment variables ar
 | `pnpm test` | Run the tests |
 | `pnpm clean` | Delete `.next` |
 
-[`/fixer?example=tour`](https://anti-pattern-fixer.vercel.app/fixer?example=tour) opens an example straight away. Instead of `tour`, use `clean`, a member (`muddasar`, `nafeesa`, `abeera`, `daniyal`) or any anti-pattern's id, like `loop-over-array-with-await`.
+[`/?example=tour`](https://anti-pattern-fixer.vercel.app/?example=tour) opens an example straight away. Instead of `tour`, use `clean`, a member (`muddasar`, `nafeesa`, `abeera`, `daniyal`) or any anti-pattern's id, like `loop-over-array-with-await`.
 
 ## How it's built
 
@@ -156,7 +163,7 @@ flowchart LR
     code[Your code] --> parse[Babel parser<br/>syntax tree and scopes]
     parse --> rules[20 rules<br/>lib/rules]
     rules --> findings[Findings]
-    findings --> ui[Editor marks,<br/>results and report]
+    findings --> ui[Editor marks,<br/>list of findings]
     findings --> fixes[20 fixes<br/>lib/fixes]
     fixes --> check[Parse and check again]
     check --> rules
@@ -166,26 +173,25 @@ flowchart LR
 2. **Detect** (`lib/rules/`): each rule walks the syntax tree and returns hits: a message, a range and a `target`, the parts of the code its fix needs.
 3. **Fix** (`lib/fixes/`): each fix gets the `target` of its own rule and returns a list of text edits.
 4. **Repeat** (`lib/fixes/apply.ts`): Fix all applies the edits that don't overlap, checks that the code still parses, and runs the rules again.
-5. **Report** (`lib/activity.ts`, `lib/detector/quality.ts`): the history is kept in the browser, and combined with a fresh analysis on the report page.
 
 | Layer | Technology |
 | --- | --- |
 | Framework | [Next.js 16](https://nextjs.org) (App Router, static pages), React 19, TypeScript (strict) |
 | Analysis | [Babel 8](https://babeljs.io) (`@babel/parser`, `@babel/traverse`, `@babel/types`) |
 | Editor | [CodeMirror 6](https://codemirror.net) with `@codemirror/merge` for the compare view |
-| UI | [Tailwind CSS v4](https://tailwindcss.com), [shadcn/ui](https://ui.shadcn.com) on Base UI, [lucide](https://lucide.dev) icons, [Motion](https://motion.dev), [Sonner](https://sonner.emilkowal.ski) |
+| UI | [Tailwind CSS v4](https://tailwindcss.com), [shadcn/ui](https://ui.shadcn.com) on Base UI, [lucide](https://lucide.dev) icons, [Sonner](https://sonner.emilkowal.ski) |
 | Tests | Node's test runner through [tsx](https://tsx.is) |
 
 ```text
-app/                       # Pages: home, fixer, anti-patterns (and one page each), report, team
-components/                # The fixer, the report with its charts, code blocks, shared UI
+app/                       # Two pages: the fixer (home) and the guide
+components/                # The fixer, the guide, code blocks, shared UI
 content/
 ├── anti-patterns.ts       # The 20 anti-patterns: text, examples and their paper
 ├── papers.ts              # The three papers
 ├── samples.ts             # Example files for the fixer
-└── team.ts, home.ts, site.ts
+└── team.ts, site.ts
 lib/
-├── detector/              # The engine: parse, analyze, helpers for promises and React, score, report
+├── detector/              # The engine: parse, analyze, helpers for promises and React, findings as Markdown
 ├── rules/<member>/        # One detection rule per anti-pattern
 └── fixes/                 # apply.ts (Fix and Fix all), shared helpers and one fix per anti-pattern in <member>/
 tests/
@@ -197,7 +203,7 @@ tests/
 
 Each member's rules and fixes live in their own folders, so members can work without touching each other's files.
 
-1. **The text** is one entry in `content/anti-patterns.ts`. The catalog page is built from it.
+1. **The text** is one entry in `content/anti-patterns.ts`. The guide is built from it.
 2. **The rule** is `lib/rules/<member>/<anti-pattern>.ts`:
 
    ```ts
@@ -225,11 +231,11 @@ Each member's rules and fixes live in their own folders, so members can work wit
 
 `pnpm test` checks that:
 
-- every catalog example is found, and Fix all turns it into exactly the solution shown on its page
+- every example in the guide is found, and Fix all turns it into exactly the solution in `content/anti-patterns.ts`
 - about 150 small pieces of code give the right findings and the exact expected code after Fix all, including code that looks like an anti-pattern but isn't
 - code gives the same results before and after a fix, by running both
 - nothing is left in any example file after Fix all, and the code still parses
-- the reports name the automatic fix of every finding
+- the copied Markdown lists every finding with its automatic fix
 
 Before pushing, run the full check:
 

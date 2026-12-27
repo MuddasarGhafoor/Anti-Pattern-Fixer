@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { describe, it } from "node:test";
 import { antiPatternById, antiPatternIds, antiPatterns } from "@/content/anti-patterns";
-import { exampleSnippet, heroSnippet } from "@/content/home";
 import { paperById } from "@/content/papers";
 import { cleanSample, memberSamples, patternSamples, samples, tourSample } from "@/content/samples";
 import { team } from "@/content/team";
@@ -72,7 +71,7 @@ describe("example files", () => {
 
   it("has one example per anti-pattern", () => assert.equal(patternSamples.length, 20));
 
-  for (const sample of [...samples, { id: "home page", ...heroSnippet }, { id: "home page (refactoring)", ...exampleSnippet }]) {
+  for (const sample of samples) {
     it(`fixes everything in ${sample.id}`, () => {
       const { findings } = ok(analyze(sample.code, { fileName: sample.fileName }));
       assert.ok(findings.every((finding) => finding.fix), "every finding has a fix");
